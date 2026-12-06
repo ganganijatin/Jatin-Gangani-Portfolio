@@ -2,13 +2,11 @@ import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useLenis } from '../context/LenisContext';
-import { useTheme } from '../context/ThemeContext';
 import { RollingText } from './motion/RollingText';
 import { SocialIcon } from './ui/SocialIcon';
 
 export const Footer: React.FC = () => {
   const { scrollTo } = useLenis();
-  const { theme } = useTheme();
   const year = new Date().getFullYear();
 
   return (
@@ -75,8 +73,6 @@ export const Footer: React.FC = () => {
             <span>© {year} Jatin Gangani</span>
             <span>·</span>
             <span>{PROFILE.location}</span>
-            <span>·</span>
-            <span className="text-[var(--cyan)]">{theme.name}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-5">

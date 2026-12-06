@@ -3,7 +3,7 @@ import type { ThemeId, ThemePreset } from '../types/portfolio';
 export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'aeruk-noir',
-    name: 'Aeruk Noir',
+    name: 'Cobalt Noir',
     tagline: 'Pure black + royal blue & cyan',
     swatchPrimary: '#0c477f',
     swatchSecondary: '#17c1fe',

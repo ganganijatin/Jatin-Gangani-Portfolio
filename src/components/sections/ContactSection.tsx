@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   ArrowUpRight,
   Award,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   FileCheck,
   Mail,
   MessageCircle,
+  RotateCcw,
   Send,
   ShieldCheck,
 } from 'lucide-react';
@@ -49,6 +52,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [receipt, setReceipt] = useState<{
+    name: string;
+    email: string;
+    phone: string;
+    inquiryType: string;
+    budget: string;
+    message: string;
+    time: string;
+  } | null>(null);
+  const receiptRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (status === 'success' && receiptRef.current) {
+      gsap.fromTo(
+        receiptRef.current,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' }
+      );
+    }
+  }, [status]);
 
   useEffect(() => {
     if (preselectedType) setInquiryType(preselectedType);
@@ -58,16 +81,24 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     if (preselectedNote) setMessage(preselectedNote);
   }, [preselectedNote]);
 
-  const buildWhatsAppUrl = () => {
+  const buildWhatsAppUrl = (override?: {
+    name: string;
+    email: string;
+    phone: string;
+    inquiryType: string;
+    budget: string;
+    message: string;
+  }) => {
+    const src = override ?? { name, email, phone, inquiryType, budget, message };
     const lines = [
       `Hi Jatin! Reaching out via your portfolio.`,
       ``,
-      `• Inquiry: ${inquiryType}`,
-      name.trim() ? `• Name: ${name.trim()}` : null,
-      email.trim() ? `• Email: ${email.trim()}` : null,
-      phone.trim() ? `• Phone: ${phone.trim()}` : null,
-      `• Scope: ${budget}`,
-      message.trim() ? `\nProject Details:\n${message.trim()}` : null,
+      `• Inquiry: ${src.inquiryType}`,
+      src.name.trim() ? `• Name: ${src.name.trim()}` : null,
+      src.email.trim() ? `• Email: ${src.email.trim()}` : null,
+      src.phone.trim() ? `• Phone: ${src.phone.trim()}` : null,
+      `• Scope: ${src.budget}`,
+      src.message.trim() ? `\nProject Details:\n${src.message.trim()}` : null,
     ].filter(Boolean);
 
     return `https://wa.me/${PROFILE.whatsappDigits}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -134,10 +165,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
         return;
       }
 
+      const snapshot = {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        inquiryType,
+        budget,
+        message: message.trim(),
+        time: new Intl.DateTimeFormat('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        }).format(new Date()),
+      };
+      setReceipt(snapshot);
       setStatus('success');
       setFeedback(
-        data.message || "Delivered straight to Jatin's inbox! Want to chat instantly? Ping via WhatsApp."
+        data.message || 'Your inquiry has been delivered directly to Jatin.'
       );
+      setName('');
+      setEmail('');
+      setPhone('');
+      setMessage('');
     } catch {
       setStatus('error');
       setFeedback(
@@ -307,13 +356,100 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Sharp-Edged Editorial Form */}
+          {/* Right Column: Sharp-Edged Editorial Form or Post-Submit Receipt */}
           <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmitEmail}
-              className="aeruk-panel space-y-6 p-6 sm:p-8"
-              noValidate
-            >
+            {status === 'success' && receipt ? (
+              <div
+                ref={receiptRef}
+                role="status"
+                className="aeruk-panel space-y-6 border-emerald-500/40 p-6 sm:p-9"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-5">
+                  <div className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.16em] text-emerald-400 uppercase">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Inquiry Submitted
+                  </div>
+                  <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                    Sent at {receipt.time}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-3xl font-bold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+                    Thank you, {receipt.name.split(' ')[0]}.
+                    <br />
+                    <em className="text-[1.22em] text-[var(--cyan)]">Brief received.</em>
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+                    {feedback} I usually respond within <strong className="text-[var(--text)]">24 hours</strong> at{' '}
+                    <span className="text-[var(--text)]">{receipt.email}</span>.
+                  </p>
+                </div>
+
+                {/* Submission Summary Receipt */}
+                <div className="grid gap-3 border border-[var(--line)] bg-[var(--bg)]/70 p-4 sm:grid-cols-3">
+                  <div>
+                    <div className="aeruk-eyebrow !text-[10px]">Inquiry Type</div>
+                    <div className="mt-1 text-xs font-semibold text-[var(--text)]">
+                      {receipt.inquiryType}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="aeruk-eyebrow !text-[10px]">Scope</div>
+                    <div className="mt-1 text-xs font-semibold text-[var(--text)]">
+                      {receipt.budget}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="aeruk-eyebrow !text-[10px]">Reply-To</div>
+                    <div className="mt-1 truncate text-xs font-semibold text-[var(--cyan)]">
+                      {receipt.email}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Next Steps After Submitting */}
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
+                  <a
+                    href={buildWhatsAppUrl(receipt)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="aeruk-btn-blue flex-1"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <RollingText text="Continue on WhatsApp" />
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+
+                  <a
+                    href={PROFILE.resumeUrl}
+                    download={PROFILE.resumeFileName}
+                    className="aeruk-btn"
+                  >
+                    <Download className="h-4 w-4 text-[var(--cyan)]" />
+                    <RollingText text="Download Resume" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus('idle');
+                      setFeedback('');
+                      setReceipt(null);
+                    }}
+                    className="aeruk-btn !text-xs text-[var(--text-muted)]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Send Another
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmitEmail}
+                className="aeruk-panel space-y-6 p-6 sm:p-8"
+                noValidate
+              >
               {/* Honeypot anti-spam */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="website-field">Website</label>
@@ -431,26 +567,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 />
               </div>
 
-              {feedback && (
+              {feedback && status === 'error' && (
                 <div
                   role="status"
-                  className={`border p-4 text-xs leading-relaxed ${
-                    status === 'success'
-                      ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
-                      : 'border-amber-500/50 bg-amber-500/10 text-amber-200'
-                  }`}
+                  className="border border-amber-500/50 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200"
                 >
                   <p>{feedback}</p>
-                  {status === 'success' && (
-                    <button
-                      type="button"
-                      onClick={handleDirectWhatsApp}
-                      className="mt-2 inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-medium text-emerald-300 underline"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Also open this inquiry in WhatsApp →
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -462,7 +584,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 >
                   <Send className="h-4 w-4" />
                   <RollingText
-                    text={status === 'sending' ? 'Sending...' : 'Send to Email Inbox'}
+                    text={status === 'sending' ? 'Submitting...' : 'Submit Inquiry'}
                   />
                 </button>
 
@@ -472,10 +594,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   className="aeruk-btn !border-emerald-500/45 !text-emerald-400 hover:!border-emerald-400 hover:!bg-emerald-500/15"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <RollingText text="Send on WhatsApp" />
+                  <RollingText text="Send via WhatsApp" />
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       </div>

@@ -45,10 +45,14 @@ export const ProjectPreviewGraphic: React.FC<ProjectPreviewGraphicProps> = ({ pr
         <span>
           {project.indexLabel} // {project.category}
         </span>
-        <span>
-          {project.liveUrl
-            ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
-            : 'FIGMA CONCEPT'}
+        <span className="max-w-[55%] truncate">
+          {project.figmaPrototypes?.length
+            ? 'FIGMA // VR ZONE & E-COMMERCE'
+            : project.liveUrl
+              ? project.liveUrl.includes('figma.com')
+                ? 'FIGMA // PROTOTYPE'
+                : project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+              : 'FIGMA CONCEPT'}
         </span>
       </div>
 
@@ -189,7 +193,7 @@ export const ProjectPreviewGraphic: React.FC<ProjectPreviewGraphicProps> = ({ pr
             <div className="border border-white/15 bg-black/55 p-3.5">
               <span className="font-mono-tech text-[9px] text-sky-300">FIGMA // 02</span>
               <div className="mt-2 text-lg font-bold text-white">
-                CA Web <em>Concept</em>
+                E-Commerce <em>Web</em>
               </div>
               <div className="mt-3 h-7 bg-gradient-to-r from-sky-500/45 to-emerald-500/45" />
             </div>

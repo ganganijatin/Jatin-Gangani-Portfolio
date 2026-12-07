@@ -59,6 +59,13 @@ export interface ProfileData {
 
 export type ProjectCategory = 'All' | 'React & Full-Stack' | 'WordPress' | 'UI/UX Design';
 
+export interface FigmaPrototype {
+  id: string;
+  label: string;
+  url: string;
+  embedUrl: string;
+}
+
 export interface ProjectItem {
   id: string;
   indexLabel: string;
@@ -73,6 +80,9 @@ export interface ProjectItem {
   highlights: string[];
   stack: string[];
   liveUrl?: string;
+  liveLabel?: string;
+  figmaEmbedUrl?: string;
+  figmaPrototypes?: FigmaPrototype[];
   repoUrl?: string;
   /** Drop a screenshot/GIF in public/projects/<file> and reference '/projects/<file>' here. */
   mediaImage?: string;

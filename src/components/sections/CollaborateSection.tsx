@@ -50,7 +50,7 @@ export const CollaborateSection: React.FC<CollaborateSectionProps> = ({ onSelect
       <div className="aeruk-container">
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Left Heading Column (Aerukart 04 / Collaborations layout) */}
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <p className="aeruk-eyebrow">04 / Collaborations</p>
             <h2 className="mt-5 text-[clamp(38px,4.2vw,58px)] font-bold leading-[1.08] tracking-[-0.04em] text-[var(--text)]">
               Open to
@@ -64,7 +64,7 @@ export const CollaborateSection: React.FC<CollaborateSectionProps> = ({ onSelect
           </div>
 
           {/* Right Architectural Tracks */}
-          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)] lg:col-span-8">
+          <div className="min-w-0 divide-y divide-[var(--line)] border-y border-[var(--line)] lg:col-span-8">
             {COLLABORATION_TRACKS.map((track) => (
               <div
                 key={track.id}

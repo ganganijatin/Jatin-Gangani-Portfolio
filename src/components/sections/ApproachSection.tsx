@@ -76,7 +76,7 @@ export const ApproachSection: React.FC<ApproachSectionProps> = ({ onSelectProjec
 
         {/* Aerukart 10-column split */}
         <div className="mt-12 grid gap-12 lg:grid-cols-12">
-          <div className="approach-anim space-y-6 lg:col-span-5">
+          <div className="approach-anim min-w-0 space-y-6 lg:col-span-5">
             <p className="max-w-[440px] text-[17px] leading-[1.5] text-[var(--text-muted)]">
               I design high-contrast interfaces and build production web applications. Depending on
               the brief, I can handle Figma UI/UX, GSAP motion frontend, full-stack APIs, or
@@ -111,7 +111,7 @@ export const ApproachSection: React.FC<ApproachSectionProps> = ({ onSelectProjec
           </div>
 
           {/* Right: Smooth Grid-Animated Numbered Discipline List */}
-          <div className="approach-anim divide-y divide-[var(--line)] border-y border-[var(--line)] lg:col-span-7">
+          <div className="approach-anim min-w-0 divide-y divide-[var(--line)] border-y border-[var(--line)] lg:col-span-7">
             {SERVICES.map((svc, idx) => {
               const active = idx === activeIndex;
               return (
@@ -121,8 +121,8 @@ export const ApproachSection: React.FC<ApproachSectionProps> = ({ onSelectProjec
                   onClick={() => setActiveIndex(idx)}
                   className="cursor-pointer py-6 transition-colors duration-300"
                 >
-                  <div className="flex items-baseline justify-between gap-4">
-                    <div className="flex items-baseline gap-6 sm:gap-10">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex items-baseline gap-4 sm:gap-10">
                       <span
                         className={`font-mono-tech text-xs transition-colors duration-300 sm:text-sm ${
                           active ? 'text-[var(--cyan)]' : 'text-[var(--text-muted)]'
@@ -131,13 +131,13 @@ export const ApproachSection: React.FC<ApproachSectionProps> = ({ onSelectProjec
                         {svc.number}
                       </span>
                       <h3
-                        className={`text-2xl font-bold tracking-[-0.03em] transition-colors duration-300 sm:text-[38px] sm:leading-[1.1] ${
+                        className={`text-xl font-bold tracking-[-0.03em] transition-colors duration-300 sm:text-[38px] sm:leading-[1.1] ${
                           active ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'
                         }`}
                       >
                         <RollingText text={svc.title} />{' '}
                         <em
-                          className={`text-[1.24em] transition-colors duration-300 ${
+                          className={`text-[1.2em] transition-colors duration-300 ${
                             active ? 'text-[var(--cyan)]' : 'text-[var(--text-muted)]'
                           }`}
                         >
@@ -147,7 +147,7 @@ export const ApproachSection: React.FC<ApproachSectionProps> = ({ onSelectProjec
                     </div>
 
                     <span
-                      className={`font-mono-tech text-xs uppercase transition-opacity duration-300 ${
+                      className={`shrink-0 font-mono-tech text-[10px] uppercase transition-opacity duration-300 sm:text-xs ${
                         active ? 'text-[var(--cyan)] opacity-100' : 'opacity-40'
                       }`}
                     >

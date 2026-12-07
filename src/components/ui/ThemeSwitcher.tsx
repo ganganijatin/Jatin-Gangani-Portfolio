@@ -51,7 +51,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ compact = false })
             <span className="hidden font-mono-tech text-[10px] tracking-wider uppercase xl:inline">
               {theme.name}
             </span>
-            <Palette className="h-3 w-3 text-[var(--text-muted)]" />
+            <Palette className="hidden h-3 w-3 text-[var(--text-muted)] sm:block" />
           </>
         )}
       </button>

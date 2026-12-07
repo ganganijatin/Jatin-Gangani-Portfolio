@@ -254,7 +254,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       <div className="aeruk-container py-[clamp(72px,8vw,120px)]">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left Column */}
-          <div className="space-y-8 lg:col-span-5">
+          <div className="min-w-0 space-y-8 lg:col-span-5">
             <div>
               <p className="aeruk-eyebrow">06 / Direct Inquiry</p>
               <h2 className="mt-4 text-[clamp(36px,4.2vw,56px)] font-bold leading-[1.08] tracking-[-0.04em] text-[var(--text)]">
@@ -357,7 +357,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </div>
 
           {/* Right Column: Sharp-Edged Editorial Form or Post-Submit Receipt */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             {status === 'success' && receipt ? (
               <div
                 ref={receiptRef}

@@ -117,14 +117,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready, onOpenResume })
         </div>
 
         {/* Centered Initial Hero Copy */}
-        <div className="hero-copy-anchor relative z-10 mx-auto my-auto flex w-full max-w-[980px] flex-col items-center px-6 pt-28 text-center md:pt-16">
-          <p className="hero-intro-fade aeruk-eyebrow mb-6 text-[var(--text-muted)]">
+        <div className="hero-copy-anchor relative z-10 mx-auto my-auto flex w-full max-w-[980px] flex-col items-center px-5 pt-24 text-center sm:px-6 md:pt-16">
+          <p className="hero-intro-fade aeruk-eyebrow mb-4 text-[10px] text-[var(--text-muted)] sm:mb-6 sm:text-xs">
             {PROFILE.heroEyebrow}
           </p>
 
           <h1
             id="hero-title"
-            className="text-[clamp(34px,5.2vw,68px)] font-bold leading-[1.06] tracking-[-0.04em] text-[var(--text)]"
+            className="text-[clamp(30px,5.2vw,68px)] font-bold leading-[1.06] tracking-[-0.04em] text-[var(--text)]"
           >
             <span className="reveal-mask">
               <span className="hero-line-inner block">{PROFILE.heroLeadLine1}</span>

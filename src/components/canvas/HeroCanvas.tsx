@@ -2,9 +2,101 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 
+const VERTEX_SHADER = /* glsl */ `
+  attribute float aScale;
+  attribute float aPhase;
+
+  uniform float uTime;
+  uniform float uScroll;
+  uniform float uPixelRatio;
+  uniform vec2 uPointer;
+  uniform vec2 uPulseOrigin;
+  uniform float uPulseAge;
+
+  varying float vEnergy;
+  varying float vPhase;
+
+  void main() {
+    vec3 pos = position;
+
+    // Undulating organic ribbon motion intensified with scroll
+    float wave1 = sin(pos.x * 0.72 + uTime * 0.85 + aPhase) * cos(pos.y * 0.65 - uTime * 0.6);
+    float wave2 = cos((pos.x - pos.y) * 1.15 - uTime * 1.1) * 0.45;
+    pos.z += (wave1 + wave2) * (0.45 + uScroll * 1.15);
+    pos.y += sin(pos.x * 0.45 + uTime * 0.55) * (0.18 + uScroll * 0.35);
+
+    // Spiral twist across story scroll
+    float angle = uScroll * 0.85 * length(pos.xy) * 0.15;
+    float s = sin(angle);
+    float c = cos(angle);
+    pos.xy = mat2(c, -s, s, c) * pos.xy;
+
+    // Magnetic pointer swirl & repulsion
+    vec2 pointerWorld = vec2(uPointer.x * 6.2, uPointer.y * 3.6);
+    vec2 toPoint = pos.xy - pointerWorld;
+    float dist = length(toPoint);
+    float magnetRadius = 2.4;
+    float magnet = smoothstep(magnetRadius, 0.0, dist);
+    vec2 tangent = vec2(-toPoint.y, toPoint.x) / max(dist, 0.001);
+    pos.xy += normalize(toPoint + 0.0001) * magnet * 0.65 + tangent * magnet * 0.45;
+    pos.z += magnet * 1.15;
+
+    // Click shockwave ring
+    float pulseWave = 0.0;
+    if (uPulseAge >= 0.0 && uPulseAge < 1.8) {
+      float pDist = length(pos.xy - uPulseOrigin);
+      float ringRadius = uPulseAge * 5.2;
+      float ring = exp(-pow(pDist - ringRadius, 2.0) * 2.2) * (1.0 - uPulseAge / 1.8);
+      pos.z += ring * 1.6;
+      pos.xy += normalize(pos.xy - uPulseOrigin + 0.0001) * ring * 0.45;
+      pulseWave = ring;
+    }
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    // Subtle soft dimming near center headline so text stays razor sharp
+    float centerDist = length(pos.xy * vec2(0.75, 1.15));
+    float centerFade = smoothstep(0.6, 2.8, centerDist);
+
+    vEnergy = clamp(magnet * 0.9 + pulseWave * 1.2 + wave1 * 0.25 + 0.2, 0.0, 1.0) * mix(0.45, 1.0, centerFade);
+    vPhase = aPhase;
+
+    gl_PointSize = aScale * uPixelRatio * (1.0 + magnet * 0.9 + pulseWave * 1.1) * (16.0 / -mvPosition.z);
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uPrimary;
+  uniform vec3 uSecondary;
+  uniform vec3 uHighlight;
+  uniform float uLightMode;
+
+  varying float vEnergy;
+  varying float vPhase;
+
+  void main() {
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float d = length(uv);
+    if (d > 0.5) discard;
+
+    float core = smoothstep(0.5, 0.04, d);
+    vec3 col = mix(uPrimary, uSecondary, smoothstep(0.15, 0.75, vEnergy));
+    col = mix(col, uHighlight, pow(core, 3.0) * (0.4 + vEnergy * 0.6));
+
+    float alpha = core * (0.35 + vEnergy * 0.65);
+    if (uLightMode > 0.5) {
+      alpha *= 0.68;
+    }
+
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 /**
- * Atmospheric WebGL backdrop rendered softly behind the Aerukart-style hero story stage.
- * Smoothly adapts its light/particle colors to the active theme.
+ * Interactive 1,800-particle WebGL Ferrofluid & Shockwave Field for the Hero.
+ * Reacts smoothly to cursor velocity, emits expanding shockwaves on click, and
+ * morphs into twisting wave ribbons across the 4 hero scroll chapters.
  */
 export const HeroCanvas: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -13,14 +105,16 @@ export const HeroCanvas: React.FC = () => {
   const targetColorsRef = useRef({
     primary: new THREE.Color(theme.threePrimary),
     secondary: new THREE.Color(theme.threeSecondary),
-    particles: new THREE.Color(theme.threeParticles),
+    highlight: new THREE.Color(theme.threeParticles),
+    isLight: theme.isLight ? 1 : 0,
   });
 
   useEffect(() => {
     targetColorsRef.current = {
       primary: new THREE.Color(theme.threePrimary),
       secondary: new THREE.Color(theme.threeSecondary),
-      particles: new THREE.Color(theme.threeParticles),
+      highlight: new THREE.Color(theme.threeParticles),
+      isLight: theme.isLight ? 1 : 0,
     };
   }, [theme]);
 
@@ -41,80 +135,95 @@ export const HeroCanvas: React.FC = () => {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      46,
+      50,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
       100
     );
-    camera.position.set(0, 0, 7);
+    camera.position.set(0, 0, 7.6);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    // Generate 1,800 interactive particles across an expansive field
+    const count = 1800;
+    const positions = new Float32Array(count * 3);
+    const scales = new Float32Array(count);
+    const phases = new Float32Array(count);
 
-    // Subtle atmospheric geodesic wireframe & halo centered softly behind typography
-    const icoGeo = new THREE.IcosahedronGeometry(2.15, 2);
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(theme.threePrimary),
-      wireframe: true,
-      transparent: true,
-      opacity: 0.16,
-    });
-    const wireMesh = new THREE.Mesh(icoGeo, wireMat);
-    group.add(wireMesh);
-
-    const ringGeo = new THREE.TorusGeometry(2.85, 0.01, 12, 140);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(theme.threeSecondary),
-      transparent: true,
-      opacity: 0.24,
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI / 2.6;
-    group.add(ring);
-
-    const ring2Geo = new THREE.TorusGeometry(3.35, 0.008, 12, 140);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(theme.threePrimary),
-      transparent: true,
-      opacity: 0.18,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.y = Math.PI / 3;
-    group.add(ring2);
-
-    // Delicate floating cosmic dust
-    const count = 480;
-    const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const r = 2.2 + Math.random() * 6.5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      pos[i * 3 + 2] = r * Math.cos(phi) - 1.5;
+      positions[i * 3] = (Math.random() - 0.5) * 14.5;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 8.8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 2.2;
+      scales[i] = 1.6 + Math.random() * 2.4;
+      phases[i] = Math.random() * Math.PI * 2;
     }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: new THREE.Color(theme.threeParticles),
-      size: 0.025,
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
       transparent: true,
-      opacity: 0.48,
+      depthWrite: false,
+      blending: theme.isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uScroll: { value: 0 },
+        uPixelRatio: { value: dpr },
+        uPointer: { value: new THREE.Vector2(0, 0) },
+        uPulseOrigin: { value: new THREE.Vector2(0, 0) },
+        uPulseAge: { value: -1 },
+        uPrimary: { value: new THREE.Color(theme.threePrimary) },
+        uSecondary: { value: new THREE.Color(theme.threeSecondary) },
+        uHighlight: { value: new THREE.Color(theme.threeParticles) },
+        uLightMode: { value: theme.isLight ? 1 : 0 },
+      },
     });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
+
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    const scrollState = { current: 0, target: 0 };
+    let pulseStartTime = -10;
+
     const onMove = (e: MouseEvent) => {
       pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      pointer.ty = -(e.clientY / window.innerHeight - 0.5) * 2;
     };
-    window.addEventListener('mousemove', onMove);
+
+    const onHeroClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('a, button, input, select, textarea')) return;
+      const hero = document.getElementById('hero');
+      if (!hero) return;
+      const rect = hero.getBoundingClientRect();
+      if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2 * 6.2;
+      const ny = -(e.clientY / window.innerHeight - 0.5) * 2 * 3.6;
+      mat.uniforms.uPulseOrigin.value.set(nx, ny);
+      pulseStartTime = clock.getElapsedTime();
+    };
+
+    const onScroll = () => {
+      const hero = document.getElementById('hero');
+      if (!hero) return;
+      const maxHeroScroll = Math.max(hero.offsetHeight - window.innerHeight, 1);
+      scrollState.target = Math.min(1, Math.max(0, window.scrollY / maxHeroScroll));
+    };
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('click', onHeroClick);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
     const onResize = () => {
       if (!container) return;
@@ -132,21 +241,32 @@ export const HeroCanvas: React.FC = () => {
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
 
-      wireMat.color.lerp(targetColorsRef.current.primary, 0.06);
-      ringMat.color.lerp(targetColorsRef.current.secondary, 0.06);
-      ring2Mat.color.lerp(targetColorsRef.current.primary, 0.06);
-      particleMat.color.lerp(targetColorsRef.current.particles, 0.06);
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
+      scrollState.current += (scrollState.target - scrollState.current) * 0.06;
 
-      wireMesh.rotation.y = t * 0.08 + pointer.x * 0.25;
-      wireMesh.rotation.x = t * 0.05 + pointer.y * 0.2;
-      ring.rotation.z = t * 0.1;
-      ring.rotation.y = pointer.x * 0.18;
-      ring2.rotation.z = -t * 0.07;
-      ring2.rotation.x = pointer.y * 0.18;
-      particles.rotation.y = t * 0.02 + pointer.x * 0.05;
+      mat.uniforms.uTime.value = t;
+      mat.uniforms.uScroll.value = scrollState.current;
+      mat.uniforms.uPointer.value.set(pointer.x, pointer.y);
+      mat.uniforms.uPulseAge.value = t - pulseStartTime;
+
+      mat.uniforms.uPrimary.value.lerp(targetColorsRef.current.primary, 0.06);
+      mat.uniforms.uSecondary.value.lerp(targetColorsRef.current.secondary, 0.06);
+      mat.uniforms.uHighlight.value.lerp(targetColorsRef.current.highlight, 0.06);
+      mat.uniforms.uLightMode.value +=
+        (targetColorsRef.current.isLight - mat.uniforms.uLightMode.value) * 0.06;
+
+      const targetBlend =
+        targetColorsRef.current.isLight > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
+      if (mat.blending !== targetBlend) {
+        mat.blending = targetBlend;
+        mat.needsUpdate = true;
+      }
+
+      camera.position.x = pointer.x * 0.28;
+      camera.position.y = pointer.y * 0.18;
+      camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
     };
@@ -155,19 +275,13 @@ export const HeroCanvas: React.FC = () => {
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('click', onHeroClick);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
-      icoGeo.dispose();
-      wireMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      geo.dispose();
+      mat.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      renderer.domElement.remove();
     };
   }, []);
 
@@ -175,7 +289,7 @@ export const HeroCanvas: React.FC = () => {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[1] overflow-hidden opacity-85"
+      className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
     />
   );
 };

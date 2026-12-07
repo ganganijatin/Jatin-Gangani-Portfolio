@@ -62,7 +62,7 @@ export const Footer: React.FC = () => {
 
         {/* Monumental Italic Serif Signature */}
         <div className="my-4 select-none overflow-hidden text-center">
-          <span className="font-serif-italic block whitespace-nowrap text-[clamp(48px,12.2vw,196px)] leading-[0.94] tracking-[-0.035em] text-[var(--text)]">
+          <span className="font-serif-italic block whitespace-nowrap text-[clamp(34px,11.4vw,196px)] leading-[0.94] tracking-[-0.035em] text-[var(--text)]">
             Jatin Gangani
           </span>
         </div>

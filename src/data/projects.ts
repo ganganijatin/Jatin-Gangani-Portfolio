@@ -138,23 +138,43 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'figma-ui-systems',
     indexLabel: '06',
-    title: 'VR Zone & CA Web UI',
-    subtitle: 'Figma Product & Landing Concepts',
+    title: 'VR Zone & E-Commerce UI',
+    subtitle: 'Figma Interactive Prototypes & Design Systems',
     year: '2024',
     category: 'UI/UX Design',
     role: 'UI/UX Designer & Visual Art Direction',
     summary:
-      'Two contrasting Figma landing page systems exploring visual range: an atmospheric dark-mode gaming showcase for VR Zone and a sleek editorial conversion layout for Chartered Accountancy services.',
+      'Two contrasting interactive Figma web concepts showcasing range across industries: an atmospheric dark-mode gaming showcase for VR Zone and a modern, conversion-focused E-Commerce storefront experience.',
     challenge:
-      'Bridging vastly different brand personalities—high-energy immersive entertainment vs. high-trust financial consulting—without sacrificing usability.',
+      'Balancing two completely different user mindsets—high-energy immersive spatial entertainment versus clean, frictionless online shopping—while keeping both prototypes 100% build-ready.',
     solution:
-      'Designed component-driven Figma layouts featuring deliberate typography pairing, spatial grid discipline, and clear call-to-action hierarchies ready for React implementation.',
+      'Crafted component-driven Figma frames with clear typography pairing, disciplined spatial grids, product storytelling blocks, and clickable interactive prototype flows.',
     highlights: [
       'VR Zone Landing Page: kinetic dark aesthetic, spatial hierarchy & futuristic highlights',
-      'CA Web Landing Page: trust-first typography, clean service cards & lead clarity',
-      'Structured Figma frames designed for 1:1 frontend developer handoff',
+      'E-Commerce Web Design: clean product merchandising, visual balance & intuitive storefront flow',
+      'Interactive Figma prototypes ready for 1:1 React & Tailwind implementation',
     ],
     stack: ['Figma', 'UI/UX Design', 'Art Direction', 'Prototyping'],
+    liveUrl: 'https://www.figma.com/proto/fu7cszSdltMekumEiLAjG9/VR-ZONE?node-id=1-2',
+    liveLabel: 'Open Figma Prototype',
+    figmaEmbedUrl:
+      'https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fproto%2Ffu7cszSdltMekumEiLAjG9%2FVR-ZONE%3Fnode-id%3D1-2%26scaling%3Dscale-down-width%26content-scaling%3Dfixed',
+    figmaPrototypes: [
+      {
+        id: 'vr-zone',
+        label: 'VR Zone UI',
+        url: 'https://www.figma.com/proto/fu7cszSdltMekumEiLAjG9/VR-ZONE?node-id=1-2',
+        embedUrl:
+          'https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fproto%2Ffu7cszSdltMekumEiLAjG9%2FVR-ZONE%3Fnode-id%3D1-2%26scaling%3Dscale-down-width%26content-scaling%3Dfixed',
+      },
+      {
+        id: 'ecommerce-web',
+        label: 'E-Commerce Web',
+        url: 'https://www.figma.com/proto/5qVn9Ad69ffd6MCHefrbvk/Untitled?node-id=1-18',
+        embedUrl:
+          'https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fproto%2F5qVn9Ad69ffd6MCHefrbvk%2FUntitled%3Fnode-id%3D1-18%26scaling%3Dscale-down-width%26content-scaling%3Dfixed',
+      },
+    ],
     mockupStyle: 'figma',
     accentColor: '#ec4899',
     secondaryColor: '#8b5cf6',

@@ -5,6 +5,7 @@ import { Briefcase, Download, FileText, GraduationCap, MapPin } from 'lucide-rea
 import { PROFILE } from '../../data/profile';
 import { EDUCATION, EXPERIENCES, LANGUAGES } from '../../data/experience';
 import { RollingText } from '../motion/RollingText';
+import { TechPhysicsPlayground } from '../canvas/TechPhysicsPlayground';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,7 +49,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onOpenResume }) => {
       <div className="aeruk-container">
         {/* Aerukart 10-column asymmetrical editorial split */}
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             <p className="about-reveal aeruk-eyebrow">02 / Behind Jatin</p>
             <div className="about-reveal mt-5 space-y-2 font-mono-tech text-[11px] text-[var(--text-muted)]">
               <div className="flex items-center gap-2 text-[var(--text)]">
@@ -63,7 +64,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onOpenResume }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             <h2 className="about-reveal text-[clamp(36px,4.5vw,60px)] font-bold leading-[1.1] tracking-[-0.04em] text-[var(--text)]">
               {PROFILE.aboutHeadingPrefix}
               <br />
@@ -210,6 +211,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onOpenResume }) => {
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Interactive 2D Physics Tech Stack Playground */}
+            <div className="about-reveal">
+              <TechPhysicsPlayground />
             </div>
           </div>
         </div>
